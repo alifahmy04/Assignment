@@ -24,7 +24,7 @@ namespace ElementalAnomaly.Editor
             }
 
             Scene scene = SceneManager.GetActiveScene();
-            if (!scene.IsValid() || string.IsNullOrEmpty(scene.path))
+            if (!scene.IsValid() || scene.path != "Assets/Scenes/SampleScene.unity")
             {
                 return;
             }

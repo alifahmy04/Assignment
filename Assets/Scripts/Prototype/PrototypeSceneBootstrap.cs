@@ -8,6 +8,8 @@ namespace ElementalAnomaly.Prototype
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void CreateMissingPrototypeObjects()
         {
+            if (Object.FindFirstObjectByType<PrototypeMainMenu>() != null) return;
+
             PrototypePlayerController player = Object.FindFirstObjectByType<PrototypePlayerController>();
             bool sceneHasCollider = Object.FindFirstObjectByType<Collider>() != null;
 

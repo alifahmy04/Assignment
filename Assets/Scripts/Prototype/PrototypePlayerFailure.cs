@@ -16,11 +16,13 @@ namespace ElementalAnomaly.Prototype
         public PrototypeCinemachineExploration cameraInput;
         public PrototypeReactorCinematic reactorCinematic;
         public float fallHeight = -8f;
+        public string restartLocation = "Observation C-01";
 
         [Header("Stage Completion")]
         public GameObject completionScreen;
         public CanvasGroup completionFade;
         public CanvasGroup completionPanel;
+        [SerializeField] private TMP_Text completionTitle;
         public TMP_Text completionMessage;
         public UnityEngine.UI.Button replayButton;
         public UnityEngine.UI.Button quitButton;
@@ -40,6 +42,7 @@ namespace ElementalAnomaly.Prototype
         private bool previousAudioPause, previousCursorVisible;
         private CursorLockMode previousCursorLock;
         private bool completionReady;
+        private bool storyEnded;
 
         private void Awake()
         {
@@ -88,12 +91,12 @@ namespace ElementalAnomaly.Prototype
             HasFailed = true;
             FreezeGameplay();
             if (failureReason != null)
-                failureReason.text = fell ? "You fell beyond the facility.\nRestart from Observation C-01."
-                    : "Your health has been depleted.\nRestart from Observation C-01.";
+                failureReason.text = (fell ? "You fell beyond the facility." : "Your health has been depleted.") +
+                    $"\nRestart from {restartLocation}.";
             if (failureScreen != null) failureScreen.SetActive(true);
         }
 
-        public bool CompleteStage()
+        public bool CompleteStage(string nextScenePath = null)
         {
             if (HasFailed || HasCompleted || health.CurrentHealth <= 0 || completionScreen == null ||
                 completionFade == null || completionPanel == null) return false;
@@ -105,11 +108,22 @@ namespace ElementalAnomaly.Prototype
             completionPanel.gameObject.SetActive(false);
             if (replayButton != null) replayButton.interactable = false;
             if (quitButton != null) quitButton.interactable = false;
-            StartCoroutine(CompletionSequence());
+            StartCoroutine(CompletionSequence(nextScenePath));
             return true;
         }
 
-        private System.Collections.IEnumerator CompletionSequence()
+        internal bool CompleteStory(string title, string message)
+        {
+            if (!CompleteStage()) return false;
+            storyEnded = true;
+            if (completionTitle != null) completionTitle.text = title;
+            if (completionMessage != null) completionMessage.text = message;
+            var menuLabel = quitButton != null ? quitButton.GetComponentInChildren<TMP_Text>(true) : null;
+            if (menuLabel != null) menuLabel.text = "MAIN MENU [ESC]";
+            return true;
+        }
+
+        private System.Collections.IEnumerator CompletionSequence(string nextScenePath)
         {
             float elapsed = 0f;
             while (elapsed < completionFadeSeconds)
@@ -119,6 +133,7 @@ namespace ElementalAnomaly.Prototype
                 yield return null;
             }
             completionFade.alpha = 1f;
+            if (!string.IsNullOrEmpty(nextScenePath) && TryLoadNextStage(nextScenePath)) yield break;
             completionPanel.alpha = 0f;
             completionPanel.gameObject.SetActive(true);
             elapsed = 0f;
@@ -134,6 +149,23 @@ namespace ElementalAnomaly.Prototype
             if (quitButton != null) quitButton.interactable = true;
             if (UnityEngine.EventSystems.EventSystem.current != null && replayButton != null)
                 UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(replayButton.gameObject);
+        }
+
+        private bool TryLoadNextStage(string nextScenePath)
+        {
+            try
+            {
+                var operation = SceneManager.LoadSceneAsync(nextScenePath, LoadSceneMode.Single);
+                if (operation == null) throw new System.InvalidOperationException("Scene load could not start.");
+                PrototypeSectorArrival.Capture(nextScenePath, GetComponent<PrototypePlayerProgression>());
+                return true;
+            }
+            catch (System.Exception exception)
+            {
+                if (completionMessage != null) completionMessage.text = "The next sector could not load. Replay to retry.";
+                Debug.LogException(exception, this);
+                return false;
+            }
         }
 
         private void FreezeGameplay()
@@ -191,6 +223,13 @@ namespace ElementalAnomaly.Prototype
         public void Quit()
         {
             if (!HasCompleted || !completionReady || restarting) return;
+            if (storyEnded)
+            {
+                const string menu = "Assets/Scenes/MainMenu.unity";
+                if (!Application.CanStreamedLevelBeLoaded(menu)) return;
+                restarting = SceneManager.LoadSceneAsync(menu, LoadSceneMode.Single) != null;
+                return;
+            }
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else

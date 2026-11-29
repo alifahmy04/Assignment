@@ -12,6 +12,8 @@ namespace ElementalAnomaly.Prototype
 
         private void Awake() => CurrentHealth = maximumHealth;
 
+        internal void RestoreHealth(int health) => CurrentHealth = Mathf.Clamp(health, 1, maximumHealth);
+
         public bool TryHeal(int amount)
         {
             if (amount <= 0 || !CanHeal) return false;

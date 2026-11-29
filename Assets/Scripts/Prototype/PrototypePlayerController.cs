@@ -27,6 +27,14 @@ namespace ElementalAnomaly.Prototype
         public bool InputLocked { get; private set; }
         public void SetInputLocked(bool locked) => InputLocked = locked;
 
+        public void ReturnToGround(Vector3 position)
+        {
+            characterController.enabled = false;
+            transform.position = position;
+            verticalVelocity = 0f;
+            characterController.enabled = true;
+        }
+
         private void Awake()
         {
             characterController = GetComponent<CharacterController>();

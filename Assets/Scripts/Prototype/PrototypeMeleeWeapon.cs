@@ -63,14 +63,14 @@ namespace ElementalAnomaly.Prototype
         private void UpdateWeaponVisibility()
         {
             if (weaponVisual == null) return;
-            bool visible = IsEquipped && (fireCombat == null || !fireCombat.FireMode);
+            bool visible = IsEquipped && (fireCombat == null || !fireCombat.ElementEquipped);
             if (weaponVisual.gameObject.activeSelf != visible) weaponVisual.gameObject.SetActive(visible);
         }
 
         private void TryAttack()
         {
             if (!IsEquipped || (player != null && player.InputLocked)) return;
-            if (fireCombat != null && fireCombat.FireMode) return;
+            if (fireCombat != null && fireCombat.ElementEquipped) return;
             if (cooldownTimer > 0f)
             {
                 return;

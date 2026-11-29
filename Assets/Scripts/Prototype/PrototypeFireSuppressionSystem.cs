@@ -13,6 +13,10 @@ namespace ElementalAnomaly.Prototype
         public TMP_Text detectorLabel;
         public AudioSource alarm;
         public AudioSource water;
+        public AudioSource securityAlarm;
+        [TextArea] public string lockedStatus = "EVACUATION DOOR | SECURITY LOCKED\nLOCAL FIRE RESPONSE RELEASE";
+        [TextArea] public string releasingStatus = "FIRE RESPONSE ACTIVE\nRELEASING EVACUATION LOCK...";
+        [TextArea] public string openStatus = "EVACUATION ROUTE OPEN\nPROCEED TO TRANSFER BAY";
         [Min(0f)] public float releaseDelay = 1.5f;
         [Min(0.1f)] public float openingSeconds = 2f;
         [Min(0.1f)] public float doorTravel = 4.4f;
@@ -24,7 +28,7 @@ namespace ElementalAnomaly.Prototype
         private float activatedAt;
         private bool cycleFinished;
 
-        public string Prompt => "Heat detector | 1: Fire mode | Hold RMB to aim | LMB: Shoot";
+        public string Prompt => "Heat detector | 2: Fire mode | Hold RMB to aim | LMB: Shoot";
 
         public string GetPrompt(PrototypePlayerProgression progression)
         {
@@ -44,7 +48,7 @@ namespace ElementalAnomaly.Prototype
                     if (sprinkler != null) sprinkler.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             SetWarningIntensity(0f);
             if (releaseLight != null) { releaseLight.color = Color.red; releaseLight.intensity = 0.7f; }
-            if (doorStatus != null) doorStatus.text = "EVACUATION DOOR | SECURITY LOCKED\nLOCAL FIRE RESPONSE RELEASE";
+            if (doorStatus != null) doorStatus.text = lockedStatus;
         }
 
         public void Activate()
@@ -56,9 +60,10 @@ namespace ElementalAnomaly.Prototype
                 foreach (var sprinkler in sprinklers)
                     if (sprinkler != null) sprinkler.Play(true);
             if (alarm != null) alarm.Play();
+            if (securityAlarm != null) securityAlarm.Stop();
             if (water != null) water.Play();
             if (detectorLabel != null) detectorLabel.text = "HEAT DETECTOR | ACTIVATED\nLOCAL SUPPRESSION IN PROGRESS";
-            if (doorStatus != null) doorStatus.text = "FIRE RESPONSE ACTIVE\nRELEASING EVACUATION LOCK...";
+            if (doorStatus != null) doorStatus.text = releasingStatus;
         }
 
         private void Update()
@@ -72,7 +77,7 @@ namespace ElementalAnomaly.Prototype
             if (!RouteOpen && t >= 1f)
             {
                 RouteOpen = true;
-                if (doorStatus != null) doorStatus.text = "EVACUATION ROUTE OPEN\nPROCEED TO TRANSFER BAY";
+                if (doorStatus != null) doorStatus.text = openStatus;
                 if (releaseLight != null) { releaseLight.color = Color.green; releaseLight.intensity = 1.5f; }
             }
 

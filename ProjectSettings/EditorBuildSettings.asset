@@ -6,8 +6,20 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 5e2092c6d7b01314097dd9f844ee6fb8
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Scenes/WaterResearchLabs.unity
+    guid: 03492429c4a1b4a408b033dba9e196b4
+  - enabled: 1
+    path: Assets/Scenes/IceWing.unity
+    guid: 03e04945de17a6e4791ff9daf5e14cf0
+  - enabled: 1
+    path: Assets/Scenes/FacilityEndingShots.unity
+    guid: 37a7884f63c310f4388ff01b51ee9ba7
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
