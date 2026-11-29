@@ -5,7 +5,7 @@ namespace ElementalAnomaly.Prototype
     public sealed class PrototypeMeleeToolPickup : MonoBehaviour, IPrototypeInteractable
     {
         public PrototypeMeleeWeapon weapon;
-        public string Prompt => "[E] Pick up maintenance baton";
+        public string Prompt => "[E] Pick up Guard Baton";
         public string GetPrompt(PrototypePlayerProgression progression) =>
             CanInteract(progression) && gameObject.activeInHierarchy ? Prompt : string.Empty;
         public bool CanInteract(PrototypePlayerProgression progression)

@@ -9,6 +9,8 @@ namespace ElementalAnomaly.Prototype
         public Light flameLight;
         public ParticleSystem[] handFlames;
         [Min(0f)] public float lightIntensity = 5f;
+        [SerializeField] private ParticleSystem[] handFrost;
+        [SerializeField] private ParticleSystem[] handWater;
 
         public bool IsActive { get; private set; }
 
@@ -17,6 +19,8 @@ namespace ElementalAnomaly.Prototype
         private PrototypePlayerHealth health;
         private PrototypeFireCombat combat;
         private float startedAt;
+        private bool frostActive;
+        private bool waterActive;
 
         private void Awake()
         {
@@ -24,29 +28,31 @@ namespace ElementalAnomaly.Prototype
             player = GetComponent<PrototypePlayerController>();
             health = GetComponent<PrototypePlayerHealth>();
             combat = GetComponent<PrototypeFireCombat>();
-            EndAbility();
+            SetFire(false);
+            SetParticles(handFrost, false);
+            SetParticles(handWater, false);
         }
 
         private void LateUpdate()
         {
-            bool shouldLight = combat != null && combat.isActiveAndEnabled && combat.FireMode &&
-                progression != null && progression.FireUnlocked && (player == null || !player.InputLocked) &&
+            bool canShowEffects = combat != null && combat.isActiveAndEnabled &&
+                progression != null && (player == null || !player.InputLocked) &&
                 (health == null || health.CurrentHealth > 0);
-            if (!shouldLight)
+            bool showFire = canShowEffects && combat.FireMode && progression.FireUnlocked;
+            bool showFrost = canShowEffects && combat.IceMode && progression.IceUnlocked;
+            bool showWater = canShowEffects && combat.WaterMode && progression.WaterUnlocked;
+            if (showFire != IsActive) SetFire(showFire);
+            if (showFrost != frostActive)
             {
-                if (IsActive) EndAbility();
-                return;
+                frostActive = showFrost;
+                SetParticles(handFrost, frostActive);
             }
-            if (!IsActive)
+            if (showWater != waterActive)
             {
-                IsActive = true;
-                startedAt = Time.time;
-                if (flameLight != null) flameLight.enabled = true;
-                if (handFlames != null)
-                    foreach (var flame in handFlames)
-                        if (flame != null) flame.Play(true);
+                waterActive = showWater;
+                SetParticles(handWater, waterActive);
             }
-            if (flameLight != null)
+            if (IsActive && flameLight != null)
             {
                 float fade = Mathf.Clamp01((Time.time - startedAt) / .2f);
                 float flicker = .94f + .12f * Mathf.PerlinNoise(Time.time * 6f, 9f);
@@ -54,15 +60,36 @@ namespace ElementalAnomaly.Prototype
             }
         }
 
-        private void EndAbility()
+        private void SetFire(bool active)
         {
-            IsActive = false;
-            if (flameLight != null) { flameLight.intensity = 0f; flameLight.enabled = false; }
-            if (handFlames != null)
-                foreach (var flame in handFlames)
-                    if (flame != null) flame.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            IsActive = active;
+            if (active) startedAt = Time.time;
+            if (flameLight != null)
+            {
+                flameLight.intensity = 0f;
+                flameLight.enabled = active;
+            }
+            SetParticles(handFlames, active);
         }
 
-        private void OnDisable() => EndAbility();
+        private static void SetParticles(ParticleSystem[] systems, bool active)
+        {
+            if (systems == null) return;
+            foreach (var particles in systems)
+            {
+                if (particles == null) continue;
+                if (active) particles.Play(true);
+                else particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            }
+        }
+
+        private void OnDisable()
+        {
+            SetFire(false);
+            frostActive = false;
+            SetParticles(handFrost, false);
+            waterActive = false;
+            SetParticles(handWater, false);
+        }
     }
 }

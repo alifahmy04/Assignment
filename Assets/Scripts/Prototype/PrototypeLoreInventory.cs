@@ -122,7 +122,7 @@ namespace ElementalAnomaly.Prototype
             recordCard.image.color = item == Item.Log ? SelectedColor : CardColor;
             details.text = item switch
             {
-                Item.Baton => "<b>MAINTENANCE BATON</b>\n\nA maintenance tool found outside containment. Press 1 to equip it, then use left click or Enter to swing.",
+                Item.Baton => "<b>GUARD BATON</b>\n\nA security baton found outside containment. Press 1 to equip it, then use left click or Enter to swing.",
                 Item.Badge => "<b>ICE WING MAINTENANCE BADGE</b>\n\nShared credentials from the Water lab office. The badge clears the maintenance lift to Ice Wing.",
                 Item.Log => report,
                 _ => string.Empty

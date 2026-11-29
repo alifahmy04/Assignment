@@ -25,6 +25,7 @@ namespace ElementalAnomaly.Prototype
 
         public Transform CameraTarget { get; private set; }
         public bool InputLocked { get; private set; }
+        public bool IsJumping { get; private set; }
         public void SetInputLocked(bool locked) => InputLocked = locked;
 
         public void ReturnToGround(Vector3 position)
@@ -32,6 +33,7 @@ namespace ElementalAnomaly.Prototype
             characterController.enabled = false;
             transform.position = position;
             verticalVelocity = 0f;
+            IsJumping = false;
             characterController.enabled = true;
         }
 
@@ -80,6 +82,7 @@ namespace ElementalAnomaly.Prototype
             {
                 UpdateVerticalVelocity(false);
                 characterController.Move(Vector3.up * (verticalVelocity * Time.deltaTime));
+                if (characterController.isGrounded) IsJumping = false;
                 return;
             }
             if (movementCamera == null && Camera.main != null)
@@ -99,6 +102,7 @@ namespace ElementalAnomaly.Prototype
             Vector3 velocity = desiredDirection * speed;
             velocity.y = verticalVelocity;
             characterController.Move(velocity * Time.deltaTime);
+            if (characterController.isGrounded && verticalVelocity <= 0f) IsJumping = false;
         }
 
         public void FaceAimDirection(Vector3 direction)
@@ -131,6 +135,7 @@ namespace ElementalAnomaly.Prototype
             if (allowJump && characterController.isGrounded && jumpAction.WasPressedThisFrame())
             {
                 verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
+                IsJumping = verticalVelocity > 0f;
             }
 
             verticalVelocity += gravity * Time.deltaTime;

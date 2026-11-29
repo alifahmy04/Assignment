@@ -155,8 +155,8 @@ namespace ElementalAnomaly.Prototype
                     Show("You have the records and access to the facility controls. What are you going to do with them?");
                     break;
                 case ChoiceLine:
-                    directorDialogue.ShowRadioLine("[1] Send the evidence to the authorities\n[2] Destroy the facility",
-                        float.PositiveInfinity, false, "SHEO");
+                    directorDialogue.ShowConfrontationLine(
+                        "[1] Send the evidence to the authorities\n[2] Destroy the facility", "SHEO");
                     break;
                 case DirectorReplyLine:
                     Show("Damn you!");
@@ -177,7 +177,7 @@ namespace ElementalAnomaly.Prototype
         }
 
         private void Show(string line, string speaker = "DIRECTOR")
-            => directorDialogue.ShowRadioLine(line + "\n<size=75%>[Space] Continue</size>", float.PositiveInfinity, false, speaker);
+            => directorDialogue.ShowConfrontationLine(line + "\n<size=75%>[Space] Continue</size>", speaker);
 
         private IEnumerator PlayEnding(bool destroy)
         {

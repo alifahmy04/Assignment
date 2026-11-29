@@ -11,8 +11,9 @@ Current route: **Main Menu → Fire → Water → Ice → Finale**. All three ga
 ### Starting menu and inventory
 
 - `Assets/Scenes/MainMenu.unity` opens first in builds. Start Game loads Fire; Quit exits the standalone game and stops Play mode in the Editor. The menu uses a still of the actual Fire reactor hall and supports mouse and keyboard navigation.
-- Tab opens the shared inventory in all three gameplay scenes. Gameplay and audio pause, and the cursor is available until Tab closes it. Select a card by clicking it or using Up/Down and Enter. The maintenance baton, Ice maintenance badge, and Containment Log C-01 appear when collected. Copying the log opens the inventory with the log selected in Water. Baton ownership follows the existing pickup and sector snapshot, even when an elemental power is equipped.
+- Tab opens the shared inventory in all three gameplay scenes. Gameplay and audio pause, and the cursor is available until Tab closes it. Select a card by clicking it or using Up/Down and Enter. The Guard Baton, Ice maintenance badge, and Containment Log C-01 appear when collected. Copying the log opens the inventory with the log selected in Water. Baton ownership follows the existing pickup and sector snapshot, even when an elemental power is equipped.
 - **Verified in Edit mode:** menu destination and navigation, saved menu-first build order, the inventory prefab and references in all three scenes, and base layout previews at 16:9 and 4:3. All three inventory cards have button, mouse, and keyboard bindings in the saved prefab. **Next playtest:** check the empty state, pick up the baton in Fire, then collect the badge and log in Water. Switch cards by mouse and keyboard, check that the items carry into Ice, and confirm Tab returns control to gameplay.
+- Reviewed all five build scenes and removed repeated restart and completion captions, redundant inventory card subtitles, obsolete bypass labels, and decorative readouts. Inventory item names are centered, with item lore in the detail panel. Verified dialog, objective, signage, and ending UI references in Edit mode.
 
 ### Ice Wing — newest work
 
@@ -26,9 +27,13 @@ Current route: **Main Menu → Fire → Water → Ice → Finale**. All three ga
 - **Reserve encounter Edit-mode checks:** verified the core, HUD, and Director links, inactive initial reserve bots, shutter clearance, both launch paths toward the front of the plinth, the Fire refill approach, and zero missing scripts.
 - After both reserve QuadShells are defeated, follow the Control Room sign at the far end of the right aisle. Equip Fire with 2 and press X within 2.7 m to blast the control-room shutter inward. This story breach also works at zero charges.
 - Walk up to the Director in the open control room and press E. The camera frames both characters from the side based on the player's approach. The Director backs away using the Ely clip. Press Space to advance through Sheo's name reveal and use 1 to send the evidence to the authorities or 2 to destroy the facility. Sheo declares his chosen action, then the Director says "Damn you!" Advance both lines with Space before the cutscene starts. Space skips either cutscene to its written epilogue, with Replay and Main Menu controls.
-- Destroying the facility shows the Fire reactor hall burning, the Water reservoir flooding its walkways, and ice spreading through the cryogenics hall. Sending the evidence shows the Director and the rigged head researcher being taken into custody in separate shots. Each shot uses two textured instances of `Assets/Models/swat.fbx` with the looping Rifle Aiming Idle clip and a hand-mounted `Gun_Rifle.fbx` prop. Both arrest shots rendered in Edit mode with the imported pose and both detainees visible. Check rifle alignment and the officers' motion in the next playtest.
+- Destroying the facility shows the Fire reactor hall burning, the Water reservoir flooding its walkways, and ice spreading through the cryogenics hall. Sending the evidence shows the Director and the rigged head researcher being taken into custody in separate shots. Each shot uses two textured instances of `Assets/Models/swat.fbx` with the looping Rifle Aiming Idle clip and a hand-mounted `Gun_Rifle.fbx` prop. Both arrest shots rendered in Edit mode with the imported pose and both detainees visible. The officers and detainees stay at their marks during the arrest shots. The cameras move while the officers hold their rifles. Check both shots in the next playtest.
 - **Finale Edit-mode checks:** verified the solid initial shutter, Fire Burst link, clear path through the entrance and across the former partition, reachable confrontation trigger, and ending screen references. The scripts compile, the ending scene is enabled in the build, and all five cutscene shots rendered in Edit mode with their camera and motion targets assigned. Playtest that the shutter stays shut after the fight until X. Watch both endings, test Space to skip, and check Replay and Main Menu.
 - The Director uses the original Ely diffuse, normal, glow, and specular maps extracted from `Assets/director.fbx`. The four maps are assigned to the reveal material and verified in the saved Ice Wing dependencies. The backward-walk animation still comes from the separate Ely animation FBX.
+- The face-to-face confrontation uses a static portrait rendered from the revealed Director model for his lines. Earlier intercom and radio lines retain the silhouette. The two new Ice Wing health packs use the shared 2 HP pickup behavior with interaction triggers, and both large crates have solid box colliders. Verified portrait references, pickup approaches and crate collision in Edit mode.
+- Sheo uses the same textured visual prefab in Fire, Water, and Ice. Idle, walk, and backpedal loop. The jump clip plays at 1.32× speed with a 0.20-second takeoff blend and a 0.22-second landing blend. The clips run in place and the original CharacterController handles movement. The baton and Fire effects follow the animated hands. Sheo's rendered portrait appears during his Ice Wing intercom and control-room responses and choices. The intercom keeps the Director's silhouette on his lines. Verified the revised jump transitions and portrait references in Edit mode. Playtest backward movement, jumps from standing and moving, the baton swing, and both speakers in the intercom and finale.
+- The held Guard Baton is 0.68 m long and Sheo grips it near the base. The imported downward attack clip blends over the upper body while the legs retain locomotion. Damage resolves during the downswing, and switching to an element or losing input before impact cancels the queued hit. Verified the three scene fits and the masked animation in Edit mode. Playtest damage timing while standing and moving.
+- Sheo's grounded locomotion blends forward walking, backpedaling and the two imported strafes according to his velocity relative to his facing. The strafes loop in place. Reversals cross a neutral pose with damped direction parameters. Playtest both sides, diagonals, and landing or attacking while strafing.
 - Fire, Water, and Ice refills use the shared `Maintenance Burner.prefab`. The floor-mounted heater has a feed pipe, a shutoff handle, a guarded flame, and a heating element that dims on depletion. The Ice refill colliders match the lower housing. Verified the prefab, flame, glow, and interaction references in Edit mode. The two Fire refills keep their 20-second recharge and the three Water and two Ice refills keep their six-second recharge. Check the extinguish and relight cycle in the next playtest.
 - **Next playtest:** absorb Ice at the core and confirm the radio line leaves controls free. Freeze one reserve, switch to Fire or Baton, and defeat the other. Check that Freeze spends one charge and the frozen bot resumes after thawing. Defeat both and check that the HUD marks security defeated. Try the Fire and Ice refills, then confirm that a full Ice Wing restart resets the berths.
 
@@ -87,7 +92,7 @@ The Water reinforcements and Ice lockdown bots use direct pursuit with obstacle 
 The Fire sector contains the original opening, Fire restoration, and escape puzzle.
 
 1. The player starts in a clinical containment/observation chamber. A local cooling fault and automated evacuation explain why its doors open while wider security remains locked. The opening delay is 5 seconds, followed by about 2.5 seconds of door movement.
-2. A corridor rack offers a maintenance baton through a contextual E prompt. The player begins without ownership of the baton.
+2. A corridor rack offers a Guard Baton through a contextual E prompt. The player begins without ownership of the baton.
 3. In the large reactor hall, E at the major reactor restores fire and grants at least one charge. A scripted Cinemachine sequence shows the core shutting down and the first security gate opening.
 4. Ambient fire vents supply charges after restoration. Optional maintenance space contains healing supplies.
 5. The player shoots the marked orange heat detector beside the second shutter. Sprinklers, water audio, an alarm, warning lights, and the door-release sequence show the consequence. E and melee do not trigger this puzzle.
@@ -103,7 +108,7 @@ These are baseline values; inspect serialized scene overrides when making change
 | Camera | Mouse orbit; scroll zoom; hold RMB for closer shoulder aiming |
 | Interaction | E selects the closest relevant target within about 2.4 m; lower-screen prompts disappear when out of range and explain unavailable actions |
 | Modes | 1 equips the baton after pickup, 2 equips restored Fire, 3 equips restored Water, and 4 equips restored Ice |
-| Baton | Collect first; left click/Enter attacks; 1 damage, 0.55 s cooldown, hit sphere centered 1.35 m ahead with 0.55 m radius; no charge cost |
+| Baton | Collect first; left click/Enter attacks; 1 damage after a 0.56 s windup, 0.92 s minimum between animated swings, hit sphere centered 1.35 m ahead with 0.55 m radius; no charge cost |
 | Fire | Left click spends 1 charge; capacity 3; 2 damage, 0.45 s cooldown; projectile speed 16 m/s, lifetime 3 s; camera aim query up to 40 m |
 | Minor fire source | E grants 1 charge if restored and below capacity; particles/light extinguish, then return after 20 s; full capacity preserves the source |
 | Health | Maximum 5 HP; basic enemy contact deals 1 damage on a 1 s per-enemy cooldown; no automatic healing |
@@ -116,7 +121,7 @@ Restart reloads the scene, resets scene-owned events, and restores the stage-ent
 
 ### Fire illumination decision
 
-The original named, timed **Burn Bright** ability was replaced at the user's request. Fire mode now provides **passive, nameless illumination**, hides the baton, and shows flame effects near the placeholder hands. It has no activation key, timer, resource cost, or damage bonus. It remains visually equipped at zero ammunition. Melee mode removes the flames/light and shows the owned baton again.
+The original named, timed **Burn Bright** ability was replaced at the user's request. Equipped Fire uses the original passive illumination and hand flames. Equipped Water shows orbiting blue droplets and drips. Equipped Ice shows pale frost mist and crystalline particles. The equipped effects have no activation key, resource cost, or damage bonus. They remain visible at zero charges and clear on switching away. Water and Ice were previewed in Edit mode, and the original Fire particle settings were checked in all three gameplay scenes.
 
 `PrototypeBurnBright.cs` retains its old class/component identity to preserve scene references. Its name does not mean the old active ability remains. Do not reintroduce the F ability or a damage buff from older handoff notes. The user specifically rejected a free 2-to-3 damage increase because it trivialized 3 HP enemies.
 
@@ -137,6 +142,7 @@ All filenames below are under `Assets/Scripts/Prototype` unless another folder i
 | Responsibility | Main files |
 | --- | --- |
 | Movement, health, progression | `PrototypePlayerController.cs`, `PrototypePlayerHealth.cs`, `PrototypePlayerProgression.cs` |
+| Sheo model and locomotion | `PrototypeSheoVisual.cs`, `Assets/Prefabs/Sheo Visual.prefab`, `Assets/Animations/Sheo Locomotion.controller` |
 | Shared proximity interface and prompts | `PrototypeFireInteractor.cs` declares `IPrototypeInteractable`; `PrototypeFireHud.cs` displays prompts and state |
 | Starting menu and lore inventory | `PrototypeMainMenu.cs`, `PrototypeLoreInventory.cs` |
 | Baton pickup and attack | `PrototypeMeleeToolPickup.cs`, `PrototypeMeleeWeapon.cs` |
@@ -193,7 +199,7 @@ The October static check verified all six affected renderers, correct glow value
 
 The user previously confirmed exploration/aiming/zoom, reactor cinematics, contextual prompts, detector response, medical healing, equipped fire illumination, failure/restart, and completion/replay/quit. Those are historical confirmations, not a guarantee after later changes.
 
-The player still uses a capsule avatar. The final choice and both written endings need in-game verification.
+Sheo's model uses the original capsule controller. The new locomotion and attachments, final choice, and both endings need in-game verification.
 
 For relevant changes:
 

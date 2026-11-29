@@ -89,7 +89,7 @@ namespace ElementalAnomaly.Prototype
             else if (LeftChamber && weapon != null && weapon.IsEquipped)
                 SetMessage(4, "OBJECTIVE | REACH THE REACTOR", "The sector remains locked. Search the reactor hall for a way to restore fire.");
             else if (LeftChamber)
-                SetMessage(3, "OBJECTIVE | ARM YOURSELF", "Take the maintenance baton from the lit rack in the corridor.");
+                SetMessage(3, "OBJECTIVE | ARM YOURSELF", "Take the Guard Baton from the lit rack in the corridor.");
             else if (DoorReleased)
                 SetMessage(2, "FACILITY AUTOMATION | LOCAL EVACUATION", "Preserve viable subject. Proceed to Fire Sector F-01. Outer security remains locked.");
             else if (elapsed >= 2f)

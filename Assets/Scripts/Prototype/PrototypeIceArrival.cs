@@ -9,18 +9,28 @@ namespace ElementalAnomaly.Prototype
     {
         [SerializeField] private PrototypeIceBreach breach;
         [SerializeField] private TMP_Text directorCaption;
+        [SerializeField] private Texture sheoPortrait;
+        [SerializeField] private Texture revealedDirectorPortrait;
         private bool heardDirector;
         private const string Challenge = "You kept me locked up. Why should I trust you?";
         private const string Claim = "I'm just taking back what was mine to begin with.";
         private float lineEndsAt;
         private float radioEndsAt;
         private int currentLine = -1;
-        private RawImage directorPortrait;
+        private RawImage portraitImage;
+        private Texture directorPortrait;
         private PrototypePlayerController listener;
         private bool previousInputLock;
         private bool claimedPowers;
 
         public bool IsSpeaking => currentLine >= 0;
+
+        private void Awake()
+        {
+            if (directorCaption == null) return;
+            portraitImage = directorCaption.transform.parent.GetComponentInChildren<RawImage>(true);
+            if (portraitImage != null) directorPortrait = portraitImage.texture;
+        }
 
         public string Prompt => "[E] Use cryogenics intercom";
         public string GetPrompt(PrototypePlayerProgression progression)
@@ -38,7 +48,6 @@ namespace ElementalAnomaly.Prototype
                 previousInputLock = listener.InputLocked;
                 listener.SetInputLocked(true);
             }
-            directorPortrait = directorCaption.transform.parent.GetComponentInChildren<RawImage>(true);
             ShowLine(0, "<b>DIRECTOR</b>\nYou've already taken so much from us. We can't afford to lose more. Step away from the core, and I'll call off security.", true, 8.5f);
             directorCaption.transform.parent.gameObject.SetActive(true);
         }
@@ -78,21 +87,35 @@ namespace ElementalAnomaly.Prototype
             }
         }
 
-        private void ShowLine(int index, string text, bool showPortrait, float duration)
+        private void ShowLine(int index, string text, bool directorSpeaking, float duration)
         {
             currentLine = index;
             lineEndsAt = Time.unscaledTime + duration;
             directorCaption.text = text;
-            if (directorPortrait != null) directorPortrait.enabled = showPortrait;
+            SetPortrait(directorSpeaking ? directorPortrait : sheoPortrait);
         }
 
-        internal void ShowRadioLine(string text, float duration, bool showPortrait = true, string speaker = "DIRECTOR")
+        internal void ShowRadioLine(string text, float duration)
+            => ShowDialogueLine(text, duration, "DIRECTOR", directorPortrait);
+
+        internal void ShowConfrontationLine(string text, string speaker)
+            => ShowDialogueLine(text, float.PositiveInfinity, speaker,
+                speaker == "DIRECTOR" ? revealedDirectorPortrait : sheoPortrait);
+
+        private void ShowDialogueLine(string text, float duration, string speaker, Texture portrait)
         {
             if (IsSpeaking || directorCaption == null) return;
             radioEndsAt = Time.unscaledTime + duration;
             directorCaption.text = "<b>" + speaker + "</b>\n" + text;
-            if (directorPortrait != null) directorPortrait.enabled = showPortrait;
+            SetPortrait(portrait);
             directorCaption.transform.parent.gameObject.SetActive(true);
+        }
+
+        private void SetPortrait(Texture texture)
+        {
+            if (portraitImage == null) return;
+            portraitImage.texture = texture;
+            portraitImage.enabled = texture != null;
         }
 
         internal void HideRadioLine()

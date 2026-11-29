@@ -119,12 +119,12 @@ namespace ElementalAnomaly.Prototype
                 : player != null && player.InputLocked
                 ? "FIRE RESTORATION | Security override in progress"
                 : melee != null && !melee.IsEquipped && !progression.FireUnlocked
-                ? "UNARMED | Locate the maintenance baton"
+                    ? "UNARMED | Locate the Guard Baton"
                 : !string.IsNullOrEmpty(combat.Message) ? combat.Message :
                 showIce ? "ICE | Left click to freeze" :
-                showWater ? $"WATER CANNON | Hold left click (up to {PrototypeWaterCannon.MaxBurstSeconds:0.0}s)\n1: Baton | 2: Fire" :
+                showWater ? $"WATER CANNON | Hold left click (up to {PrototypeWaterCannon.MaxBurstSeconds:0.0}s)\n1: Guard Baton | 2: Fire" :
                 (!progression.FireUnlocked ? "FIRE SUPPRESSED | Reach the reactor\nMELEE | Left click to attack" :
-                (combat.FireMode ? "FIRE | Left click to shoot | 1: Baton" :
+                (combat.FireMode ? "FIRE | Left click to shoot | 1: Guard Baton" :
                     melee != null && !melee.IsEquipped ? "UNARMED | 2: Fire" : "MELEE | Left click to attack | 2: Fire") +
                 (progression.WaterUnlocked ? "\n3: Water Cannon" : "\nAbsorb fire at glowing vents to recharge"));
             UpdateObjective();
@@ -135,7 +135,7 @@ namespace ElementalAnomaly.Prototype
             if (!string.IsNullOrEmpty(combat.Message)) return combat.Message;
             if (showIce) return "Ice | LMB Freeze";
             string equipped = showWater ? "Water Cannon" : combat.FireMode ? "Fire equipped"
-                : melee != null && melee.IsEquipped ? "Baton equipped" : "Unarmed";
+                : melee != null && melee.IsEquipped ? "Guard Baton equipped" : "Unarmed";
             return combat.FireMode && fireBurst != null && fireBurst.Unlocked ? equipped + "  |  X Burst" : equipped;
         }
 
