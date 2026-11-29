@@ -3,6 +3,7 @@ using TMPro;
 
 namespace ElementalAnomaly.Prototype
 {
+    // Starts the Fire sector's evacuation and turns its story milestones into on-screen objectives.
     public sealed class PrototypeContainmentOpening : MonoBehaviour
     {
         public Transform player;
@@ -56,6 +57,7 @@ namespace ElementalAnomaly.Prototype
         private void Update()
         {
             elapsed += Time.deltaTime;
+            // The local emergency releases the chamber doors independently of the sector's exit shutter.
             if (elapsed >= releaseDelay)
             {
                 DoorReleased = true;
@@ -65,6 +67,7 @@ namespace ElementalAnomaly.Prototype
                 if (doorStatus != null && messageState < 3)
                     doorStatus.text = "LOCAL EVACUATION\nSECTOR LOCKDOWN ACTIVE";
             }
+            // Latch the exit beat so stepping back into the chamber cannot restart the alarm or tutorial.
             if (DoorReleased && Vector3.Dot(player.position - doorwayPosition, exitDirection) > 1.5f)
                 LeftChamber = true;
 
@@ -73,6 +76,7 @@ namespace ElementalAnomaly.Prototype
                     if (light != null) light.intensity = LeftChamber ? 0.6f : 0.9f + 0.65f * (0.5f + 0.5f * Mathf.Sin(elapsed * Mathf.PI));
             if (LeftChamber && alarmSource != null && alarmSource.isPlaying) alarmSource.Stop();
 
+            // Give the shutdown cutscene priority over the next objective until its reveal finishes.
             if (reactorCinematic != null && reactorCinematic.IsPlaying)
                 SetMessage(6, "SUPPRESSION OVERRIDE", "Fire restored. Reactor shutdown and security release in progress.");
             else if (progression != null && progression.FireUnlocked)
@@ -98,6 +102,7 @@ namespace ElementalAnomaly.Prototype
 
         private void SetMessage(int state, string title, string body)
         {
+            // Refresh the caption once per beat rather than rebuilding the same TMP text every frame.
             if (messageState == state) return;
             messageState = state;
             if (announcement != null) announcement.text = "<b>" + title + "</b>\n" + body;

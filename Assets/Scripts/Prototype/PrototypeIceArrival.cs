@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 namespace ElementalAnomaly.Prototype
 {
+    // Runs the intercom conversation and shares its caption panel with radio and finale dialogue.
     public sealed class PrototypeIceArrival : MonoBehaviour, IPrototypeInteractable
     {
         [SerializeField] private PrototypeIceBreach breach;
@@ -59,6 +60,7 @@ namespace ElementalAnomaly.Prototype
                 if (radioEndsAt > 0f && Time.unscaledTime >= radioEndsAt) HideRadioLine();
                 return;
             }
+            // Timed lines advance on their own. The choice line has no delay and waits for 1 or 2.
             if (Time.unscaledTime < lineEndsAt) return;
             switch (currentLine)
             {
@@ -81,6 +83,7 @@ namespace ElementalAnomaly.Prototype
                     ShowLine(3, "<b>DIRECTOR</b>\n" + reply, true, claimedPowers ? 4.5f : 4.5f);
                     break;
                 case 3:
+                    // Both replies lead to lockdown after the Director's response finishes.
                     EndDialogue();
                     if (breach != null) breach.BeginLockdown();
                     break;
@@ -98,12 +101,14 @@ namespace ElementalAnomaly.Prototype
         internal void ShowRadioLine(string text, float duration)
             => ShowDialogueLine(text, duration, "DIRECTOR", directorPortrait);
 
+        // The control room advances these lines explicitly and can show the revealed Director.
         internal void ShowConfrontationLine(string text, string speaker)
             => ShowDialogueLine(text, float.PositiveInfinity, speaker,
                 speaker == "DIRECTOR" ? revealedDirectorPortrait : sheoPortrait);
 
         private void ShowDialogueLine(string text, float duration, string speaker, Texture portrait)
         {
+            // An intercom choice owns the panel until its conversation ends.
             if (IsSpeaking || directorCaption == null) return;
             radioEndsAt = Time.unscaledTime + duration;
             directorCaption.text = "<b>" + speaker + "</b>\n" + text;

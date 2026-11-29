@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace ElementalAnomaly.Prototype
 {
+    // Resolve movement early so combat and the animation driver can read this frame's pose and velocity.
     [DefaultExecutionOrder(-100)]
     [RequireComponent(typeof(CharacterController))]
     public sealed class PrototypePlayerController : MonoBehaviour
@@ -80,6 +81,7 @@ namespace ElementalAnomaly.Prototype
         {
             if (InputLocked)
             {
+                // Dialogue locks steering and jumping while gravity still lets an airborne player land.
                 UpdateVerticalVelocity(false);
                 characterController.Move(Vector3.up * (verticalVelocity * Time.deltaTime));
                 if (characterController.isGrounded) IsJumping = false;
@@ -129,6 +131,7 @@ namespace ElementalAnomaly.Prototype
         {
             if (characterController.isGrounded && verticalVelocity < 0f)
             {
+                // A small downward speed keeps the controller in contact with the ground.
                 verticalVelocity = -2f;
             }
 

@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 
 namespace ElementalAnomaly.Prototype
 {
+    // Gates the final confrontation on the reserve encounter and plays the chosen ending.
     public sealed class PrototypeIceControlRoom : MonoBehaviour, IPrototypeInteractable
     {
         [SerializeField] private PrototypeIceCoreEncounter reserves;
@@ -41,6 +42,7 @@ namespace ElementalAnomaly.Prototype
         internal bool CanBreach(Vector3 playerPosition)
         {
             if (breached || !reserves.IsCleared) return false;
+            // Test reach to the shutter's surface so Fire Burst works from either side of its width.
             Vector3 origin = playerPosition + Vector3.up;
             return (shutterCollider.ClosestPoint(origin) - origin).sqrMagnitude <= 2.7f * 2.7f;
         }
@@ -52,6 +54,7 @@ namespace ElementalAnomaly.Prototype
             closedPosition = accessShutter.position;
             closedRotation = accessShutter.rotation;
             breachDirection = accessShutter.forward;
+            // Open the route as soon as the breach succeeds. The door keeps moving as a visual effect.
             shutterCollider.enabled = false;
             accessLight.color = new Color(.18f, 1f, .53f);
             return breachDirection;
@@ -107,6 +110,7 @@ namespace ElementalAnomaly.Prototype
                 Vector3 candidate = pivot + direction * clearance;
                 bool clear = !Physics.Linecast(playerAim, candidate, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
                              !Physics.Linecast(directorAim, candidate, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                // Prefer a clear view of both characters, then use clearance to break the tie.
                 float score = clearance + (clear ? distance : 0f);
                 if (score <= bestScore) continue;
                 bestScore = score;
@@ -169,6 +173,7 @@ namespace ElementalAnomaly.Prototype
 
         private void ChooseEnding(bool destroy)
         {
+            // Save the branch now, but finish Sheo's and the Director's replies before loading it.
             destroyFacility = destroy;
             dialogueLine = SheoReplyLine;
             Show(destroy
@@ -182,6 +187,7 @@ namespace ElementalAnomaly.Prototype
         private IEnumerator PlayEnding(bool destroy)
         {
             directorDialogue.HideRadioLine();
+            // Load the shot sets alongside Ice Wing so its player and completion UI remain available.
             if (Application.CanStreamedLevelBeLoaded(PrototypeEndingSequence.ScenePath))
             {
                 var load = SceneManager.LoadSceneAsync(PrototypeEndingSequence.ScenePath, LoadSceneMode.Additive);

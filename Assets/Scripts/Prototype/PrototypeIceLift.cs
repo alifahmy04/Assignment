@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace ElementalAnomaly.Prototype
 {
-    // Uses the sector transition to retain the player's entry state.
+    // The badge unlocks the lift, but departure also requires the containment log.
     public sealed class PrototypeIceLift : MonoBehaviour, IPrototypeInteractable
     {
         [SerializeField] private string destination;
@@ -25,6 +25,7 @@ namespace ElementalAnomaly.Prototype
 
         public void Interact(PrototypePlayerProgression progression)
         {
+            // Use the common transition so Ice Wing gets the carried player state and fade.
             if (CanInteract(progression))
                 progression.GetComponent<PrototypePlayerFailure>().CompleteStage(destination);
         }

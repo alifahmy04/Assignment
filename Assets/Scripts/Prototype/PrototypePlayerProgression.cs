@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace ElementalAnomaly.Prototype
 {
-    // Owns the current player's elemental resources.
+    // Owns the player's elemental unlocks, charges, credentials, and evidence flags.
     public sealed class PrototypePlayerProgression : MonoBehaviour
     {
         [SerializeField] private int maximumFireCharges = 3;
@@ -119,6 +119,7 @@ namespace ElementalAnomaly.Prototype
 
         internal static void Capture(string scenePath, PrototypePlayerProgression progression)
         {
+            // Capture the outgoing player's state for the destination and any restart of that sector.
             destination = scenePath;
             fireUnlocked = progression.FireUnlocked;
             fireCharges = progression.FireCharges;
@@ -137,6 +138,7 @@ namespace ElementalAnomaly.Prototype
         {
             if (destination != progression.gameObject.scene.path)
             {
+                // Discard stale state when this scene is not the recorded destination.
                 Reset();
                 return false;
             }
@@ -146,6 +148,7 @@ namespace ElementalAnomaly.Prototype
             progression.RestoreIce(iceUnlocked, iceCharges);
             if (hasExperimentRecords) progression.CollectExperimentRecords();
             if (hasIceBadge) progression.CollectIceBadge();
+            // Equipment restoration checks the unlock flags, so restore the flags before restoring the mode.
             progression.GetComponent<PrototypeFireCombat>().RestoreMode(attackMode);
             progression.GetComponent<PrototypeMeleeWeapon>().SetEquipped(hasBaton);
             progression.GetComponent<PrototypePlayerHealth>().RestoreHealth(health);

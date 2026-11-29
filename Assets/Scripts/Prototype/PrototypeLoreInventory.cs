@@ -7,6 +7,7 @@ using UnityEngine.UI;
 namespace ElementalAnomaly.Prototype
 {
     [DefaultExecutionOrder(150)]
+    // Displays acquired equipment and evidence, and pauses the scene while the player reads.
     public sealed class PrototypeLoreInventory : MonoBehaviour
     {
         private enum Item { None, Baton, Badge, Log }
@@ -68,6 +69,7 @@ namespace ElementalAnomaly.Prototype
 
             if (progression == null || player == null || player.InputLocked || Time.timeScale <= 0f ||
                 (stage != null && (stage.HasFailed || stage.HasCompleted))) return;
+            // Only the pickup scene requests auto-open. Carrying the log into Ice should not interrupt arrival.
             bool showNewLog = autoOpenLog && !logSeen && progression.HasExperimentRecords;
             if (tabPressed || showNewLog) Open(showNewLog);
         }
@@ -89,6 +91,7 @@ namespace ElementalAnomaly.Prototype
             logSeen |= hasLog;
 
             open = true;
+            // Preserve global pause and cursor settings so closing the overlay can restore them.
             player.SetInputLocked(true);
             resumeCamera = cameraInput != null && cameraInput.enabled;
             if (resumeCamera) cameraInput.enabled = false;
@@ -142,6 +145,7 @@ namespace ElementalAnomaly.Prototype
             AudioListener.pause = previousAudioPause;
             Cursor.lockState = previousCursorLock;
             Cursor.visible = previousCursorVisible;
+            // Failure and completion own the input lock once either screen takes over.
             if (stage != null && (stage.HasFailed || stage.HasCompleted)) return;
             if (player != null) player.SetInputLocked(false);
             if (resumeCamera && cameraInput != null) cameraInput.enabled = true;

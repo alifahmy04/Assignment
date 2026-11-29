@@ -27,15 +27,18 @@ namespace ElementalAnomaly.Prototype
         public void Interact(PrototypePlayerProgression progression)
         {
             if (!CanInteract(progression)) return;
+            // Store evidence on the player so the lift, inventory, and next scene share the same flag.
             progression.CollectExperimentRecords();
         }
 
         public string GetObjective(PrototypePlayerProgression progression)
         {
+            // Once either office item is collected, point to the missing item regardless of pickup order.
             if (progression.HasIceBadge)
                 return progression.HasExperimentRecords ? "Records secured. Take the Ice Wing lift."
                     : "Copy Containment Log C-01 from the office workstation.";
             if (progression.HasExperimentRecords) return "Find the Ice Wing maintenance badge in the office.";
+            // Use the latched milestone so the objective does not regress if the bridge coasts past center.
             if (platform != null && platform.HasReachedCenter)
                 return "Cross the reservoir. Collect the maintenance badge and Containment Log C-01.";
             if (transferShutter != null && !transferShutter.RouteOpen) return "Use Fire on the transfer shutter's heat sensor.";

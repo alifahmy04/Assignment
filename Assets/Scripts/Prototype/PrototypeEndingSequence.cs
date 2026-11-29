@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace ElementalAnomaly.Prototype
 {
+    // Plays the authored camera shots for the evidence or destruction ending.
     public sealed class PrototypeEndingSequence : MonoBehaviour
     {
         internal const string ScenePath = "Assets/Scenes/FacilityEndingShots.unity";
@@ -12,6 +13,7 @@ namespace ElementalAnomaly.Prototype
         [Serializable]
         private sealed class Motion
         {
+            // Movement starts at this offset and scale relative to the target's authored final pose.
             public Transform target;
             public Vector3 fromOffset;
             public float fromScale = 1f;
@@ -50,6 +52,7 @@ namespace ElementalAnomaly.Prototype
                 }
 
                 shotCamera.fieldOfView = shot.fieldOfView;
+                // Drive framing and effects by unscaled time so the montage can advance independently of gameplay.
                 for (float elapsed = 0f; elapsed < shot.duration; elapsed += Time.unscaledDeltaTime)
                 {
                     float framing = Mathf.SmoothStep(0f, 1f, elapsed / shot.duration);
@@ -68,6 +71,7 @@ namespace ElementalAnomaly.Prototype
                     if (Keyboard.current?.spaceKey.wasPressedThisFrame == true) yield break;
                 }
 
+                // Leave the final frame visible behind the completion screen's fade.
                 if (shotIndex < shots.Length - 1)
                     shot.set.SetActive(false);
             }
